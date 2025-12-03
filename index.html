@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 釜山 5天4夜 自由行 (互動版)</title>
+    <style>
+        :root {
+            --primary: #008080; /* Teal 藍綠色 */
+            --primary-dark: #004d40;
+            --secondary: #e0f7fa;
+            --accent: #ff6f61; /* 珊瑚紅 */
+            --text: #333;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --success: #2ecc71;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        /* --- Hero --- */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 40px 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        .countdown { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+        .time-box { background: rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; min-width: 60px; backdrop-filter: blur(5px); }
+        .time-box span { display: block; font-size: 1.4rem; font-weight: bold; }
+        .time-box small { font-size: 0.75rem; text-transform: uppercase; }
+
+        h2 {
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            margin: 40px 0 20px 0;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* --- Packing & Budget Sections --- */
+        .card-section { background: var(--white); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; flex-grow: 1; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,128,128,0.1); }
+        
+        button.add-btn { 
+            background-color: var(--primary); color: white; border: none; padding: 0 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.2rem; min-width: 50px;
+        }
+        button.add-btn:hover { background-color: var(--primary-dark); }
+
+        .list-container { list-style: none; padding: 0; margin: 0; }
+        .list-item, .pack-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .pack-item { justify-content: flex-start; }
+        .pack-checkbox { width: 22px; height: 22px; border: 2px solid var(--primary); margin-right: 15px; cursor: pointer; flex-shrink: 0; }
+        .delete-btn { background: none; border: none; color: #ccc; cursor: pointer; margin-left: 10px; font-size: 1.1rem; }
+        .delete-btn:hover { color: #e74c3c; }
+        .pack-text { flex-grow: 1; cursor: pointer; }
+        .pack-item.checked .pack-text { text-decoration: line-through; color: #bbb; }
+
+        /* Progress Bar */
+        .progress-container { margin-bottom: 20px; }
+        .progress-bar-bg { background-color: #eee; height: 10px; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background-color: var(--success); width: 0%; transition: width 0.4s ease; }
+        .progress-info { display: flex; justify-content: space-between; font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+
+        /* --- New Itinerary Styles --- */
+        .itinerary-item {
+            background: var(--white);
+            margin-bottom: 15px;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .day-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            background: var(--white);
+            transition: background 0.2s;
+        }
+        .day-header:hover { background-color: var(--secondary); }
+        .day-badge { background-color: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; margin-right: 10px; }
+        
+        .details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #fafafa;
+            border-top: 1px solid #eee;
+        }
+        .details-content { padding: 15px; }
+
+        .schedule-row {
+            display: flex;
+            align-items: center; /* 垂直置中 */
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+        .schedule-row.checked { opacity: 0.6; }
+        .schedule-row.checked .info-col a, 
+        .schedule-row.checked .time-col { 
+            text-decoration: line-through; 
+            color: #999;
+        }
+
+        .check-col { display: flex; align-items: center; }
+        .time-col { font-weight: bold; color: var(--primary); width: 50px; flex-shrink: 0; font-size: 0.9rem; }
+        .info-col { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .info-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+        
+        .map-link {
+            text-decoration: none; color: #2c3e50; font-weight: 500;
+            border-bottom: 1px dashed #ccc; transition: 0.2s;
+        }
+        .map-link:hover { color: var(--primary); border-bottom-color: var(--primary); }
+        
+        .copy-btn {
+            background: #fff; border: 1px solid #ccc; border-radius: 4px;
+            cursor: pointer; padding: 2px 8px; font-size: 0.75rem; color: #555;
+            display: inline-flex; align-items: center; gap: 3px;
+            margin-left: 5px;
+        }
+        .copy-btn:hover { background: #008080; color: white; border-color: #008080; }
+
+        /* Itinerary Input Form */
+        .add-sched-form {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px dashed #aaa;
+        }
+        .add-sched-row { display: flex; gap: 5px; margin-bottom: 5px; }
+        .add-sched-row input { padding: 8px; font-size: 0.9rem; }
+
+        /* Toast */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #333; color: #fff;
+            text-align: center; border-radius: 50px; padding: 16px;
+            position: fixed; z-index: 1000; left: 50%; bottom: 30px;
+            transform: translateX(-50%); box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            font-size: 0.95rem; opacity: 0; transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        /* 預算總計 */
+        .total-display { text-align: right; font-size: 1.1rem; font-weight: bold; margin-top: 20px; padding-top: 15px; border-top: 2px solid #eee; }
+        .total-amount { color: var(--accent); font-size: 1.4rem; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="hero">
+        <h1>☀️ 2026 釜山夏日之旅</h1>
+        <p>5天4夜 自由行 | 2026年8月</p>
+        <div class="countdown">
+            <div class="time-box"><span id="days">0</span><small>天</small></div>
+            <div class="time-box"><span id="hours">0</span><small>時</small></div>
+            <div class="time-box"><span id="minutes">0</span><small>分</small></div>
+        </div>
+    </div>
+
+    <h2>🧳 行李打包 (自動儲存)</h2>
+    <div class="card-section">
+        <div class="progress-container">
+            <div class="progress-info"><span>打包進度</span><span id="packStats">0/0</span></div>
+            <div class="progress-bar-bg"><div class="progress-fill" id="packProgress"></div></div>
+        </div>
+        <div class="input-group">
+            <input type="text" id="packInput" placeholder="新增物品 (8月炎熱，記得帶防曬/風扇...)" onkeypress="handlePackEnter(event)">
+            <button class="add-btn" onclick="addPackItem()">＋</button>
+        </div>
+        <div id="packList" class="list-container"></div>
+    </div>
+
+    <h2>
+        <span>📅 每日行程 (5天)</span>
+        <small style="font-size: 0.8rem; font-weight: normal; color: #666;">勾選以記錄完成</small>
+    </h2>
+    <div id="itinerary-container">
+        </div>
+
+    <h2>💰 預算估算</h2>
+    <div class="card-section">
+        <div class="input-group">
+            <input type="text" id="expenseName" placeholder="項目">
+            <input type="number" id="expenseCost" placeholder="金額 (TWD)" style="max-width: 120px;">
+            <button class="add-btn" onclick="addExpense()">＋</button>
+        </div>
+        <ul class="list-container" id="expenseList"></ul>
+        <div class="total-display">總預算： <span class="total-amount" id="totalAmount">0</span> TWD</div>
+    </div>
+
+</div>
+
+<div id="toast">已複製</div>
+
+<script>
+    // --- 1. Countdown (Target: Aug 1, 2026) ---
+    const targetDate = new Date("August 1, 2026 00:00:00").getTime();
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+        if (distance < 0) return;
+        document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+        document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // --- 2. Data & State Management ---
+    
+    // 預設 5 天行程資料 (含韓文地址)
+    const defaultItinerary = [
+        {
+            day: "Day 1", title: "抵達 & 南浦洞",
+            items: [
+                { time: "13:30", text: "金海機場抵達", address: "부산 강서구 공항진입로 108", completed: false },
+                { time: "15:00", text: "飯店 Check-in (南浦洞)", address: "부산 중구 남포동", completed: false },
+                { time: "17:00", text: "BIFF 廣場吃黑糖餅", address: "부산 중구 구덕로 58-1", completed: false },
+                { time: "19:00", text: "札嘎其市場晚餐", address: "부산 중구 자갈치해안로 52", completed: false }
+            ]
+        },
+        {
+            day: "Day 2", title: "海雲台 & 膠囊列車",
+            items: [
+                { time: "09:30", text: "藍線公園 (尾浦站)", address: "부산 해운대구 달맞이길62번길 13", completed: false },
+                { time: "12:00", text: "極限海鮮拉麵", address: "부산 해운대구 달맞이길62번길 13", completed: false },
+                { time: "14:00", text: "Busan X the Sky", address: "부산 해운대구 달맞이길 30", completed: false },
+                { time: "16:00", text: "海雲台沙灘玩水", address: "부산 해운대구 해운대해변로 264", completed: false }
+            ]
+        },
+        {
+            day: "Day 3", title: "樂天世界 & Outlet",
+            items: [
+                { time: "10:00", text: "釜山樂天世界 Adventure", address: "부산 기장군 기장읍 동부산관광로 42", completed: false },
+                { time: "15:00", text: "樂天 Premium Outlet", address: "부산 기장군 기장읍 기장해안로 147", completed: false },
+                { time: "18:00", text: "西面地下街逛街", address: "부산 부산진구 중앙대로 737", completed: false }
+            ]
+        },
+        {
+            day: "Day 4", title: "廣安里 & 汗蒸幕",
+            items: [
+                { time: "10:00", text: "Spa Land 豪華汗蒸幕", address: "부산 해운대구 센텀남대로 35", completed: false },
+                { time: "13:00", text: "新世界百貨 (Centum City)", address: "부산 해운대구 센텀남대로 35", completed: false },
+                { time: "16:00", text: "廣安里海水浴場 (咖啡廳)", address: "부산 수영구 광안해변로 219", completed: false },
+                { time: "20:00", text: "廣安大橋夜景/無人機秀", address: "부산 수영구 광안해변로 219", completed: false }
+            ]
+        },
+        {
+            day: "Day 5", title: "松島 & 返程",
+            items: [
+                { time: "10:00", text: "松島海上纜車", address: "부산 서구 송도해변로 171", completed: false },
+                { time: "12:00", text: "龍宮雲橋 (Skywalk)", address: "부산 서구 암남동 산193", completed: false },
+                { time: "15:00", text: "前往機場", address: "부산 강서구 공항진입로 108", completed: false }
+            ]
+        }
+    ];
+
+    // Load Itinerary from LocalStorage or use default
+    let itineraryData = JSON.parse(localStorage.getItem('busanItinerary_v5_aug')) || defaultItinerary;
+
+    // --- 3. Itinerary Rendering Logic ---
+    function renderItinerary() {
+        const container = document.getElementById("itinerary-container");
+        container.innerHTML = ""; // Clear existing
+
+        itineraryData.forEach((dayData, dayIndex) => {
+            // Create Accordion Item
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "itinerary-item";
+
+            // Header
+            itemDiv.innerHTML = `
+                <div class="day-header" onclick="toggleAccordion(this)">
+                    <div><span class="day-badge">${dayData.day}</span> ${dayData.title}</div>
+                    <span>▼</span>
+                </div>
+                <div class="details">
+                    <div class="details-content">
+                        <ul class="schedule-list" id="list-day-${dayIndex}">
+                            </ul>
+                        <div class="add-sched-form">
+                            <div style="font-size:0.85rem; color:#666; margin-bottom:5px;">自行加入行程:</div>
+                            <div class="add-sched-row">
+                                <input type="time" id="new-time-${dayIndex}" style="width: 80px;">
+                                <input type="text" id="new-text-${dayIndex}" placeholder="景點名稱" style="flex:2;">
+                            </div>
+                            <div class="add-sched-row">
+                                <input type="text" id="new-addr-${dayIndex}" placeholder="韓文地址 (選填)" style="flex:3;">
+                                <button class="add-btn" style="padding: 0 15px; font-size:1rem;" onclick="addItineraryItem(${dayIndex})">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(itemDiv);
+
+            // Render List Items
+            const listUl = document.getElementById(`list-day-${dayIndex}`);
+            dayData.items.forEach((item, itemIndex) => {
+                const li = document.createElement("li");
+                li.className = `schedule-row ${item.completed ? 'checked' : ''}`;
+                
+                // Address Button Logic
+                let addressBtn = "";
+                if(item.address) {
+                    addressBtn = `<button class="copy-btn" onclick="copyText('${item.address}', '${item.text}')">📋 地址</button>`;
+                }
+                
+                // Map Link Logic
+                let mapLink = `<span style="font-weight:500;">${item.text}</span>`;
+                if(item.address || item.text) {
+                    // Search Google Maps with address if available, else text
+                    const query = item.address ? item.address : item.text;
+                    mapLink = `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" class="map-link">${item.text}</a>`;
+                }
+
+                li.innerHTML = `
+                    <div class="check-col">
+                        <input type="checkbox" class="pack-checkbox" 
+                            ${item.completed ? 'checked' : ''} 
+                            onchange="toggleItineraryCheck(${dayIndex}, ${itemIndex})">
+                    </div>
+                    <span class="time-col">${item.time || '--:--'}</span>
+                    <div class="info-col">
+                        <div class="info-top">
+                            ${mapLink}
+                            ${addressBtn}
+                            <button class="delete-btn" style="font-size:0.8rem; margin:0;" onclick="deleteItineraryItem(${dayIndex}, ${itemIndex})">✕</button>
+                        </div>
+                    </div>
+                `;
+                listUl.appendChild(li);
+            });
+        });
+    }
+
+    // Toggle Checkbox
+    function toggleItineraryCheck(dayIdx, itemIdx) {
+        itineraryData[dayIdx].items[itemIdx].completed = !itineraryData[dayIdx].items[itemIdx].completed;
+        saveAndRenderItinerary();
+    }
+
+    // Add Item
+    function addItineraryItem(dayIdx) {
+        const timeInput = document.getElementById(`new-time-${dayIdx}`);
+        const textInput = document.getElementById(`new-text-${dayIdx}`);
+        const addrInput = document.getElementById(`new-addr-${dayIdx}`);
+
+        if(!textInput.value.trim()) { alert("請輸入景點名稱"); return; }
+
+        itineraryData[dayIdx].items.push({
+            time: timeInput.value,
+            text: textInput.value.trim(),
+            address: addrInput.value.trim(),
+            completed: false
+        });
+
+        // Clear inputs
+        timeInput.value = "";
+        textInput.value = "";
+        addrInput.value = "";
+        
+        // Sort items by time (Optional, but good for UX)
+        itineraryData[dayIdx].items.sort((a, b) => {
+            if(!a.time) return 1;
+            if(!b.time) return -1;
+            return a.time.localeCompare(b.time);
+        });
+
+        saveAndRenderItinerary();
+        // Re-open accordion for that day (rendering closes it)
+        setTimeout(() => {
+            const headers = document.querySelectorAll('.day-header');
+            if(headers[dayIdx]) toggleAccordion(headers[dayIdx]);
+        }, 100);
+    }
+
+    // Delete Item
+    function deleteItineraryItem(dayIdx, itemIdx) {
+        if(confirm("確定刪除此行程？")) {
+            itineraryData[dayIdx].items.splice(itemIdx, 1);
+            saveAndRenderItinerary();
+            setTimeout(() => {
+                const headers = document.querySelectorAll('.day-header');
+                if(headers[dayIdx]) toggleAccordion(headers[dayIdx]);
+            }, 100);
+        }
+    }
+
+    function saveAndRenderItinerary() {
+        localStorage.setItem('busanItinerary_v5_aug', JSON.stringify(itineraryData));
+        renderItinerary();
+    }
+
+    // --- 4. Helper Functions ---
+    function toggleAccordion(header) {
+        const details = header.nextElementSibling;
+        if (details.style.maxHeight) {
+            details.style.maxHeight = null;
+            header.querySelector('span:last-child').innerText = "▼";
+        } else {
+            // Close others (optional)
+            // document.querySelectorAll('.details').forEach(d => d.style.maxHeight = null);
+            details.style.maxHeight = "1000px"; // Large enough
+            header.querySelector('span:last-child').innerText = "▲";
+        }
+    }
+
+    function copyText(address, placeName) {
+        navigator.clipboard.writeText(address).then(() => {
+            showToast(`已複製：${placeName} (韓文地址)`);
+        }).catch(err => showToast("複製失敗"));
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    // --- 5. Packing & Budget Logic (Same as before) ---
+    const defaultPack = [
+        { text: "護照 (4本)", checked: false }, { text: "雨具/輕便雨衣 (8月颱風季)", checked: false },
+        { text: "防曬乳/帽子", checked: false }, { text: "手持電風扇 (必備)", checked: false },
+        { text: "機票 & 住宿憑證", checked: false }, { text: "網卡/Wi-Fi", checked: false },
+        { text: "轉接頭 (韓國圓孔)", checked: false }, { text: "行動電源", checked: false },
+        { text: "韓元現金", checked: false }, { text: "泳衣/玩水裝備", checked: false }
+    ];
+    let packItems = JSON.parse(localStorage.getItem('busanPackList_v5')) || defaultPack;
+
+    function renderPackList() {
+        const list = document.getElementById("packList");
+        list.innerHTML = "";
+        let checkedCount = 0;
+        packItems.forEach((item, index) => {
+            if(item.checked) checkedCount++;
+            const div = document.createElement("div");
+            div.className = `pack-item ${item.checked ? 'checked' : ''}`;
+            div.innerHTML = `<input type="checkbox" class="pack-checkbox" ${item.checked ? 'checked' : ''} onchange="togglePackItem(${index})"><span class="pack-text" onclick="togglePackItem(${index})">${item.text}</span><button class="delete-btn" onclick="deletePackItem(${index})">✕</button>`;
+            list.appendChild(div);
+        });
+        document.getElementById("packProgress").style.width = (packItems.length === 0 ? 0 : (checkedCount / packItems.length) * 100) + "%";
+        document.getElementById("packStats").innerText = `${checkedCount}/${packItems.length}`;
+        localStorage.setItem('busanPackList_v5', JSON.stringify(packItems));
+    }
+    function addPackItem() { const val = document.getElementById("packInput").value.trim(); if(val) { packItems.push({ text: val, checked: false }); document.getElementById("packInput").value=""; renderPackList(); } }
+    function togglePackItem(idx) { packItems[idx].checked = !packItems[idx].checked; renderPackList(); }
+    function deletePackItem(idx) { packItems.splice(idx, 1); renderPackList(); }
+    function handlePackEnter(e) { if(e.key === 'Enter') addPackItem(); }
+
+    let expenses = JSON.parse(localStorage.getItem('busanBudget_v5')) || [{ name: "機票 (預估)", cost: 60000 }, { name: "住宿 (4晚)", cost: 20000 }];
+    function renderExpenses() {
+        const list = document.getElementById("expenseList");
+        const totalSpan = document.getElementById("totalAmount");
+        list.innerHTML = ""; let total = 0;
+        expenses.forEach((item, idx) => {
+            total += Number(item.cost);
+            const li = document.createElement("li");
+            li.className = "list-item";
+            li.innerHTML = `<span>${item.name}</span><span>$${item.cost.toLocaleString()}<button class="delete-btn" onclick="removeExpense(${idx})">✕</button></span>`;
+            list.appendChild(li);
+        });
+        totalSpan.innerText = total.toLocaleString();
+        localStorage.setItem('busanBudget_v5', JSON.stringify(expenses));
+    }
+    function addExpense() { const n = document.getElementById("expenseName").value.trim(); const c = document.getElementById("expenseCost").value; if(n && c) { expenses.push({ name: n, cost: Number(c) }); renderExpenses(); document.getElementById("expenseName").value=""; document.getElementById("expenseCost").value=""; } }
+    function removeExpense(idx) { expenses.splice(idx, 1); renderExpenses(); }
+
+    // Init
+    renderItinerary();
+    renderPackList();
+    renderExpenses();
+
+</script>
+
+</body>
+</html>
